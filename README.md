@@ -1,62 +1,77 @@
 # EventSnap
 
-Flutter app (Android + Web). Host event banata hai, QR milta hai, guests app ya browser se join karke photos upload aur dekhte hain.
-
-## 1. Pehli baar chalana (demo data, koi account nahi chahiye)
-
-Flutter 3.44 ya us se naya chahiye (`flutter --version`; purana ho to `flutter upgrade`).
-Is folder mein terminal kholo:
-
-    flutter create --platforms=android,web --project-name eventsnap .
-    flutter pub get
-    flutter run --dart-define-from-file=config.json
-
-Pehli command Android aur Web ki baqi files banati hai, aap ka code nahi badalti.
-
-Demo mode mein:
-- Login: jo form mein pehle se likha hai, woh chalega.
-- Guest code: `ALSR26`
-- Data sirf isi device ki memory mein rehta hai. App band karne par reset ho jata hai, aur doosre phone ko nazar nahi aata.
-
-## 2. Asli data (Supabase, free)
-
-1. supabase.com par project banao.
-2. SQL Editor mein `supabase/schema.sql` ka poora text paste karke **Run** karo (sirf ek baar).
-3. Authentication settings mein:
-   - **Allow anonymous sign-ins**: ON (guests ke liye zaroori)
-   - **Confirm email**: OFF (testing asaan rehti hai)
-4. Project settings se Project URL aur anon (public) key copy karke `config.json` mein dalo.
-   `service_role` key kabhi app mein mat dalna.
-5. Dobara chalao: `flutter run --dart-define-from-file=config.json`
-
-## 3. Web guest join + QR
-
-    flutter build web --release --dart-define-from-file=config.json
-
-`build/web` folder ko kisi host par daalo (jaise Netlify, drag and drop). Jo link mile usay
-`config.json` mein `WEB_URL` mein likho, phir web aur APK **dono dobara build** karo:
-
-    flutter build web --release --dart-define-from-file=config.json
-    flutter build apk --release --dart-define-from-file=config.json
-
-Ab QR phone ke normal camera se scan karne par browser mein join page kholta hai.
-`WEB_URL` khali ho to QR sirf app ke andar wale scanner se chalta hai.
+A shared event photo gallery built with Flutter (Android and Web). A host creates an event and gets a QR code. Guests join from the app or a browser, then upload and view photos.
 
 ## Features
-Splash, onboarding, sign up / login, events (Live, Upcoming, Past), event banana + house rules,
-QR ticket, QR scanner, guest join, gallery (All, Top liked, My uploads), camera/gallery upload
-with progress, likes, delete, host approval queue, guest list, profile.
+- Splash, onboarding, sign up and login
+- Event list: Live, Upcoming and Past
+- Event creation with house rules
+- QR ticket, QR scanner and guest join
+- Gallery: All, Top liked and My uploads
+- Upload from camera or gallery, with progress
+- Likes and delete
+- Host approval queue, guest list and profile
 
-## Canva design se farq (abhi shamil nahi)
-- Google login, Alerts screen, poora album ZIP download, Auto-close, Dark mode.
-- "Allow downloads" sirf photo ka link copy karne ka button dikhata/chupata hai (Supabase mode).
-- Gallery har 8 second mein refresh hoti hai (realtime socket nahi).
+## Getting started (demo mode, no account needed)
 
-## Code ka naqsha
-- `lib/screens/` screens
-- `lib/data/repo.dart` data ka interface; `demo_repo.dart` sample data; `supabase_repo.dart` asli backend
-- `supabase/schema.sql` tables, security rules, storage
-- `test/widget_test.dart` chhote tests: `flutter test`
+Requires Flutter 3.44 or newer (`flutter --version`, or `flutter upgrade`).
 
-## Agar error aaye
-`flutter clean`, phir `flutter pub get`. Phir bhi aaye to poora error message copy karke bhejo.
+`config.json` is not included in the repository. Create it in the project folder:
+
+```json
+{ "SUPABASE_URL": "", "SUPABASE_ANON_KEY": "", "WEB_URL": "" }
+```
+
+Then run:
+
+```
+flutter create --platforms=android,web --project-name eventsnap .
+flutter pub get
+flutter run --dart-define-from-file=config.json
+```
+
+In demo mode:
+- Log in with the details already filled in on the form.
+- Guest code: `ALSR26`
+- Data is kept in memory only. It resets when the app closes and is not shared between devices.
+
+## Using a real backend (Supabase)
+
+1. Create a project on supabase.com.
+2. In the SQL Editor, paste the contents of `supabase/schema.sql` and click **Run** (once only).
+3. In the Authentication settings:
+   - **Allow anonymous sign-ins**: ON (required for guests)
+   - **Confirm email**: OFF (makes testing easier)
+4. Copy the Project URL and the anon (public) key into `config.json`. Never put the `service_role` key in the app.
+5. Run again: `flutter run --dart-define-from-file=config.json`
+
+## Web guest join and QR
+
+```
+flutter build web --release --dart-define-from-file=config.json
+```
+
+Upload the `build/web` folder to a web host such as Netlify. Put the resulting link in `WEB_URL` in `config.json`, then build both the web app and the APK again:
+
+```
+flutter build web --release --dart-define-from-file=config.json
+flutter build apk --release --dart-define-from-file=config.json
+```
+
+Scanning the QR code with a phone camera now opens the join page in the browser. If `WEB_URL` is empty, the QR code only works with the in-app scanner.
+
+## Not included yet
+- Google login, Alerts screen, ZIP download of a full album, auto-close and dark mode
+- "Allow downloads" only shows or hides a button that copies the photo link (Supabase mode)
+- The gallery refreshes every 8 seconds instead of using a realtime connection
+
+## Project structure
+- `lib/screens/`: app screens
+- `lib/data/repo.dart`: data interface
+- `lib/data/demo_repo.dart`: sample data
+- `lib/data/supabase_repo.dart`: Supabase backend
+- `supabase/schema.sql`: tables, security rules and storage
+- `test/widget_test.dart`: tests (`flutter test`)
+
+## Troubleshooting
+Run `flutter clean`, then `flutter pub get`.
